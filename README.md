@@ -1,59 +1,641 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# medFinder – Backend API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel REST API for a pharmacy medicine catalogue and stock inquiry system.
 
-## About Laravel
+## 1. Project Overview
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**medFinder** helps customers search for medicines and send stock availability inquiries to pharmacies.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Pharmacy staff can review inquiries and respond with one of the following statuses:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Confirmed Available
+- Out of Stock
+- Unable to Confirm
 
-## Learning Laravel
+The system records pharmacy responses with timestamps so customers can understand when availability was last confirmed.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Main Objectives
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Search for medicines by name and category.
+- Browse pharmacy medicine catalogues.
+- Submit stock availability inquiries.
+- Allow pharmacy staff to manage inquiries and respond.
+- Track inquiry statuses and response timestamps.
+- Display stock freshness information.
 
-## Laravel Sponsors
+### MVP Scope
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+The first version focuses on:
 
-### Premium Partners
+1. Authentication and authorization.
+2. User and role management.
+3. Pharmacy management.
+4. Medicine and category management.
+5. Pharmacy stock catalogue.
+6. Stock inquiry management.
+7. Pharmacy inquiry responses.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**Out of Scope for the MVP:**
 
-## Contributing
+- Online payments.
+- Medicine ordering and delivery.
+- Price comparison.
+- Prescription processing.
+- Medical advice.
+- Automatic or guaranteed live stock availability.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 2. Technologies
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Technology       | Purpose                      |
+| ---------------- | ---------------------------- |
+| PHP              | Backend programming language |
+| Laravel 12.73.0  | Backend framework            |
+| MySQL            | Database                     |
+| Laravel Sanctum  | API authentication           |
+| Composer         | PHP dependency management    |
+| Git              | Version control              |
+| GitHub           | Code collaboration           |
+| Jira             | Task and Sprint management   |
+| Apidog / Postman | API testing                  |
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 3. Requirements
 
-## License
+Before running the project, install:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- PHP 8.2 or higher (PHP 8.3 recommended).
+- Composer.
+- MySQL.
+- Git.
+- Visual Studio Code (recommended).
+- Node.js and npm only if frontend assets or additional tooling are needed.
+
+Check your installed versions:
+
+```bash
+php --version
+composer --version
+git --version
+```
+
+Check that MySQL is running before continuing.
+
+---
+
+## 4. Clone the Repository
+
+Open your terminal and clone the project:
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL : https://github.com/Alimahmoud333/techtalks-medfinder.git
+```
+
+Enter the project directory:
+
+```bash
+cd medfinder
+```
+
+Replace `YOUR_GITHUB_REPOSITORY_URL` with the actual GitHub repository URL.
+
+---
+
+## 5. Install Dependencies
+
+Install PHP dependencies:
+
+```bash
+composer install
+```
+
+Do not upload or commit the `vendor` directory. Composer will generate it locally.
+
+---
+
+## 6. Environment Configuration
+
+Create your local environment file.
+
+### Windows PowerShell
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Git Bash / Linux / macOS
+
+```bash
+cp .env.example .env
+```
+
+Generate your application key:
+
+```bash
+php artisan key:generate
+```
+
+### Configure MySQL
+
+Open `.env` and configure your local database:
+
+```env
+APP_NAME=medFinder
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=medfinder
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Use your own local MySQL username and password.
+
+### Create the Database
+
+Open MySQL or phpMyAdmin and create a database named:
+
+```sql
+CREATE DATABASE medfinder;
+```
+
+Each developer should configure their own local `.env` file.
+
+**Important:** Never upload `.env` to GitHub. It contains private credentials and application secrets.
+
+---
+
+## 7. Run Database Migrations
+
+After configuring your database, run:
+
+```bash
+php artisan migrate
+```
+
+This creates the database tables from the migration files.
+
+When the team adds new migrations, pull the latest changes and run:
+
+```bash
+php artisan migrate
+```
+
+Do not use `migrate:fresh` on shared or important databases because it drops existing tables.
+
+---
+
+## 8. Run the Application
+
+Start the Laravel development server:
+
+```bash
+php artisan serve
+```
+
+The application will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Test the API
+
+Open:
+
+```text
+http://127.0.0.1:8000/api/health
+```
+
+Expected response:
+
+```json
+{
+    "success": true,
+    "message": "medFinder API is running successfully"
+}
+```
+
+To list registered API routes:
+
+```bash
+php artisan route:list --path=api
+```
+
+---
+
+## 9. Project Structure
+
+Important Laravel directories:
+
+```text
+medfinder/
+│
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   ├── Middleware/
+│   │   ├── Requests/
+│   │   └── Resources/
+│   │
+│   ├── Models/
+│   └── Providers/
+│
+├── bootstrap/
+├── config/
+│
+├── database/
+│   ├── factories/
+│   ├── migrations/
+│   └── seeders/
+│
+├── routes/
+│   ├── api.php
+│   └── web.php
+│
+├── tests/
+├── .env.example
+├── .gitignore
+├── artisan
+├── composer.json
+├── composer.lock
+└── README.md
+```
+
+### Folder Responsibilities
+
+- `app/Models`: Eloquent models and relationships.
+- `app/Http/Controllers`: API controllers.
+- `app/Http/Requests`: Request validation.
+- `app/Http/Resources`: Consistent API response formatting.
+- `database/migrations`: Database table definitions.
+- `database/seeders`: Initial or test data.
+- `routes/api.php`: API endpoint definitions.
+- `tests`: Automated tests.
+
+---
+
+## 10. Git Workflow
+
+We use a branch-based workflow to prevent team members from overwriting each other's work.
+
+### Main Branches
+
+| Branch      | Purpose                                 |
+| ----------- | --------------------------------------- |
+| `main`      | Stable project version                  |
+| `develop`   | Main integration branch for development |
+| `feature/*` | New features                            |
+| `fix/*`     | Bug fixes                               |
+
+### Important Rules
+
+1. Never work directly on `main`.
+2. Never push directly to `develop` unless explicitly authorized.
+3. Every task should have its own feature or fix branch.
+4. Every completed task must be submitted through a Pull Request.
+5. Pull Requests must be reviewed before merging.
+6. Always pull the latest changes before starting work.
+
+---
+
+## 11. Working on a Jira Task
+
+Every developer should work on tasks assigned to them in Jira.
+
+Each task has a unique Issue Key, for example:
+
+```text
+MED-12
+```
+
+### Step 1: Update Your Local Develop Branch
+
+```bash
+git checkout develop
+git pull origin develop
+```
+
+### Step 2: Create a Branch
+
+Include the Jira Issue Key in the branch name.
+
+Example:
+
+```bash
+git checkout -b feature/MED-12-medicine-crud
+```
+
+For bug fixes:
+
+```bash
+git checkout -b fix/MED-15-login-validation
+```
+
+### Step 3: Implement Your Task
+
+Work only on the files related to your assigned task.
+
+Follow the project's agreed architecture and coding conventions.
+
+### Step 4: Check Your Changes
+
+```bash
+git status
+```
+
+Run relevant tests:
+
+```bash
+php artisan test
+```
+
+### Step 5: Commit Your Changes
+
+Use a clear commit message containing the Jira Issue Key.
+
+```bash
+git add .
+git commit -m "feat: MED-12 implement medicine CRUD"
+```
+
+### Step 6: Push Your Branch
+
+```bash
+git push -u origin feature/MED-12-medicine-crud
+```
+
+### Step 7: Create a Pull Request
+
+Open the GitHub repository.
+
+1. Click **Compare & pull request**.
+2. Set the base branch to `develop`.
+3. Select your feature branch as the compare branch.
+4. Write a clear Pull Request description.
+5. Link the related Jira issue.
+6. Submit the Pull Request.
+
+Example Pull Request description:
+
+```text
+## Summary
+Implemented the Medicine CRUD functionality.
+
+## Changes
+- Created Medicine model.
+- Added medicine migration.
+- Implemented MedicineController.
+- Added validation.
+- Registered API routes.
+
+## Testing
+- Tested API endpoints.
+- Verified database operations.
+
+## Jira Task
+MED-12
+```
+
+Wait for code review and approval before merging.
+
+---
+
+## 12. Keeping Your Branch Updated
+
+Before starting a new task:
+
+```bash
+git checkout develop
+git pull origin develop
+```
+
+If you are already working on a feature branch and need the latest develop changes:
+
+```bash
+git checkout feature/MED-12-medicine-crud
+git merge develop
+```
+
+Resolve any conflicts carefully, test your changes, then push your branch again.
+
+---
+
+## 13. Jira Task Management
+
+Jira is our official task management tool.
+
+All developers must:
+
+- Check their assigned tasks.
+- Read task descriptions and acceptance criteria.
+- Update task status when work begins.
+- Add comments when they face blockers.
+- Move tasks to Code Review when a Pull Request is ready.
+- Move tasks to Done only after approval, merging, and required testing.
+
+### Suggested Workflow
+
+```text
+TO DO
+  |
+  v
+IN PROGRESS
+  |
+  v
+CODE REVIEW
+  |
+  v
+DONE
+```
+
+If a developer encounters a problem, they should communicate it through Jira comments and inform the team leader.
+
+---
+
+## 14. Team Collaboration Rules
+
+To maintain a clean and organized codebase:
+
+1. Follow the agreed Laravel architecture.
+2. Use meaningful class, method, and variable names.
+3. Keep controllers focused and avoid unnecessary business logic in controllers.
+4. Use Form Requests for request validation where appropriate.
+5. Use API Resources for consistent JSON responses.
+6. Define Eloquent relationships correctly.
+7. Test your endpoints before submitting Pull Requests.
+8. Avoid modifying files outside your assigned task without coordination.
+9. Communicate changes that affect other team members.
+10. Do not commit unfinished or untested code.
+
+### Files That Must Not Be Uploaded
+
+Never commit:
+
+```text
+.env
+/vendor/
+/node_modules/
+/storage/logs/*
+```
+
+The repository already includes `.gitignore` rules for generated and sensitive files. Do not remove those rules.
+
+---
+
+## 15. API Development Conventions
+
+Our backend uses REST API conventions.
+
+API routes are defined in:
+
+```text
+routes/api.php
+```
+
+We will organize the API under version `v1`:
+
+```text
+/api/v1/
+```
+
+Example endpoints (planned):
+
+| Method | Endpoint                          | Purpose                |
+| ------ | --------------------------------- | ---------------------- |
+| POST   | `/api/v1/register`                | Register a user        |
+| POST   | `/api/v1/login`                   | Authenticate a user    |
+| GET    | `/api/v1/medicines`               | List medicines         |
+| GET    | `/api/v1/categories`              | List categories        |
+| GET    | `/api/v1/pharmacies`              | List pharmacies        |
+| POST   | `/api/v1/inquiries`               | Submit a stock inquiry |
+| GET    | `/api/v1/inquiries`               | List inquiries         |
+| PATCH  | `/api/v1/inquiries/{id}/response` | Respond to an inquiry  |
+
+These are planned endpoints, not necessarily implemented yet. Follow the approved API design before implementing them.
+
+---
+
+## 16. Useful Laravel Commands
+
+| Command                                                       | Purpose                    |
+| ------------------------------------------------------------- | -------------------------- |
+| `php artisan serve`                                           | Start development server   |
+| `php artisan route:list`                                      | List application routes    |
+| `php artisan route:list --path=api`                           | List API routes            |
+| `php artisan migrate`                                         | Run migrations             |
+| `php artisan migrate:status`                                  | Check migration status     |
+| `php artisan make:model Medicine -m`                          | Create model and migration |
+| `php artisan make:controller Api/V1/MedicineController --api` | Create API controller      |
+| `php artisan make:request StoreMedicineRequest`               | Create Form Request        |
+| `php artisan make:resource MedicineResource`                  | Create API Resource        |
+| `php artisan make:migration create_medicines_table`           | Create migration           |
+| `php artisan test`                                            | Run tests                  |
+| `php artisan optimize:clear`                                  | Clear application caches   |
+
+---
+
+## 17. Troubleshooting
+
+### Database Connection Error
+
+Check:
+
+- MySQL is running.
+- Database `medfinder` exists.
+- Database credentials in `.env` are correct.
+
+Then run:
+
+```bash
+php artisan config:clear
+```
+
+### Class or Dependency Not Found
+
+Run:
+
+```bash
+composer install
+composer dump-autoload
+```
+
+### API Route Not Found
+
+Check:
+
+```bash
+php artisan route:list --path=api
+```
+
+Clear route cache if necessary:
+
+```bash
+php artisan route:clear
+```
+
+### Migration Error
+
+Check your database configuration and migration files:
+
+```bash
+php artisan migrate:status
+```
+
+---
+
+## 18. Development Workflow Summary
+
+Every developer should follow this process:
+
+```text
+1. Clone the GitHub repository
+          |
+2. Install dependencies
+          |
+3. Configure local .env
+          |
+4. Create local MySQL database
+          |
+5. Run migrations
+          |
+6. Open assigned Jira task
+          |
+7. Pull latest develop branch
+          |
+8. Create feature branch
+          |
+9. Implement the task
+          |
+10. Test the code
+          |
+11. Commit and push changes
+          |
+12. Create Pull Request
+          |
+13. Code review
+          |
+14. Merge into develop
+```
+
+---
+
+## 19. Important Team Principle
+
+**One team, one repository, one shared development workflow.**
+
+All developers must coordinate through Jira and GitHub.
+
+Jira is the source of truth for task assignments and progress.
+
+GitHub is the source of truth for project code, branches, commits, and Pull Requests.
+
+The Team Leader coordinates development, reviews contributions, resolves blockers, and helps maintain the project's architecture and quality.
+
+**Let's build medFinder together!**
