@@ -12,8 +12,7 @@ Route::get('/health', function () {
     ]);
 });
 
-// Public routes
-Route::post('/register', [UserRegistrationController::class, 'store']);
+
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
