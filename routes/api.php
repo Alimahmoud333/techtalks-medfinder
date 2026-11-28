@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\UserProfileController;
-
+use App\Http\Controllers\Api\DashboardController;
 Route::get('/health', function () {
     return response()->json([
         'success' => true,
