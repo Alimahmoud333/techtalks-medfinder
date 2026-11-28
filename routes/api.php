@@ -1,7 +1,4 @@
 
-   
-
-
 
 <?php
 
@@ -11,6 +8,7 @@ use App\Http\Controllers\Api\Authentication\UserRegistrationController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\UserProfileController;
 use App\Http\Controllers\Api\DashboardController;
+
 Route::get('/health', function () {
     return response()->json([
         'success' => true,
@@ -35,10 +33,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [UserProfileController::class, 'logout']);
 
      Route::get('/dashboard', [DashboardController::class, 'getDashboardData']);
+
 });
 
 Route::post('/register', [UserRegistrationController::class, 'store']);
 
 Route::post('/login', [UserLoginController::class, 'store'])
     ->middleware('throttle:5,1');
-
