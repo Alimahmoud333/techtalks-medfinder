@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Http\Request;
@@ -6,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\UserProfileController;
+use App\Http\Controllers\Api\DashboardController;
 
 Route::get('/health', function () {
     return response()->json([
@@ -29,6 +29,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile', [UserProfileController::class, 'update']);
 
     Route::post('/logout', [UserProfileController::class, 'logout']);
+
+    Route::get('/dashboard', [DashboardController::class, 'getDashboardData']);
 
 });
 
