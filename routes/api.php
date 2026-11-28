@@ -1,9 +1,11 @@
+
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
+use App\Http\Controllers\Api\UserProfileController;
 
 Route::get('/health', function () {
     return response()->json([
@@ -11,8 +13,6 @@ Route::get('/health', function () {
         'message' => 'medFinder API is running successfully.',
     ]);
 });
-
-
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -24,9 +24,15 @@ Route::middleware('auth:sanctum')->group(function () {
         ]);
     });
 
+    Route::get('/profile', [UserProfileController::class, 'show']);
+
+    Route::put('/profile', [UserProfileController::class, 'update']);
+
+    Route::post('/logout', [UserProfileController::class, 'logout']);
+
 });
 
-
 Route::post('/register', [UserRegistrationController::class, 'store']);
+
 Route::post('/login', [UserLoginController::class, 'store'])
     ->middleware('throttle:5,1');
