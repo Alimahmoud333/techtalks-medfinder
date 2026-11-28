@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
+use App\Http\Controllers\Api\Authentication\UserLoginController;
 
 Route::get('/health', function () {
     return response()->json([
@@ -25,3 +26,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
 });
+
+
+Route::post('/register', [UserRegistrationController::class, 'store']);
+Route::post('/login', [UserLoginController::class, 'store'])
+    ->middleware('throttle:5,1');
