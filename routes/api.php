@@ -14,8 +14,8 @@ Route::get('/health', function () {
     ]);
 });
 
-// Protected routes
-Route::middleware('auth:sanctum')->group(function () {
+// Protected routes (any authenticated user with a supported role)
+Route::middleware(['auth:sanctum', 'role:customer,pharmacy_owner,pharmacy_staff,admin'])->group(function () {
 
     Route::get('/user', function (Request $request) {
         return response()->json([
@@ -33,6 +33,27 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'getDashboardData']);
 
 });
+
+/*
+|--------------------------------------------------------------------------
+| Role-protected route groups (how the team should register new routes)
+|--------------------------------------------------------------------------
+|
+| Role check only ("what kind of user is this?"). 401 = not authenticated,
+| 403 = authenticated but the role is not allowed:
+|
+|   Route::middleware(['auth:sanctum', 'role:customer'])->group(...);
+|   Route::middleware(['auth:sanctum', 'role:pharmacy_owner'])->group(...);
+|   Route::middleware(['auth:sanctum', 'role:pharmacy_owner,pharmacy_staff'])->group(...);
+|   Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(...);
+|
+| Role check + resource ownership ("does this pharmacy belong to this user?").
+| The route needs a {pharmacy} parameter:
+|
+|   Route::middleware(['auth:sanctum', 'role:pharmacy_owner,pharmacy_staff', 'pharmacy.access'])
+|       ->get('/pharmacies/{pharmacy}/inquiries', ...);
+|
+*/
 
 Route::post('/register', [UserRegistrationController::class, 'store']);
 
