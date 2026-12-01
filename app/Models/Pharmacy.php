@@ -17,9 +17,6 @@ class Pharmacy extends Model
 
     public const STATUS_SUSPENDED = 'suspended';
 
-    /**
-     * @var list<string>
-     */
     protected $fillable = [
         'owner_id',
         'name',
@@ -31,10 +28,7 @@ class Pharmacy extends Model
     ];
 
     /**
-     * Only approved pharmacies are visible in public discovery.
-     *
-     * @param  Builder<Pharmacy>  $query
-     * @return Builder<Pharmacy>
+     * Return approved pharmacies only.
      */
     public function scopeApproved(Builder $query): Builder
     {
@@ -42,7 +36,7 @@ class Pharmacy extends Model
     }
 
     /**
-     * @return BelongsTo<User, $this>
+     * The user who owns this pharmacy.
      */
     public function owner(): BelongsTo
     {
@@ -50,49 +44,53 @@ class Pharmacy extends Model
     }
 
     /**
-     * Staff members (users.pharmacy_id).
-     *
-     * @return HasMany<User, $this>
-     */
-    public function staff(): HasMany
-    {
-        return $this->hasMany(User::class, 'pharmacy_id');
-    }
-
-    /**
-     * @return HasMany<PharmacyRegistrationRequest, $this>
+     * Registration requests associated with this pharmacy.
      */
     public function registrationRequests(): HasMany
     {
-        return $this->hasMany(PharmacyRegistrationRequest::class);
+        return $this->hasMany(
+            PharmacyRegistrationRequest::class,
+            'pharmacy_id'
+        );
     }
 
     /**
-     * Medicines stocked by this pharmacy, with the inventory data.
-     *
-     * @return BelongsToMany<Medicine, $this>
+     * Medicines stocked by this pharmacy.
      */
     public function medicines(): BelongsToMany
     {
-        return $this->belongsToMany(Medicine::class, 'pharmacy_medicines')
+        return $this->belongsToMany(
+            Medicine::class,
+            'pharmacy_medicines'
+        )
             ->using(PharmacyMedicine::class)
-            ->withPivot(['id', 'stock_quantity', 'last_updated_at'])
+            ->withPivot([
+                'id',
+                'stock_quantity',
+                'last_updated_at',
+            ])
             ->withTimestamps();
     }
 
     /**
-     * @return HasMany<PharmacyMedicine, $this>
+     * Inventory records belonging to this pharmacy.
      */
     public function pharmacyMedicines(): HasMany
     {
-        return $this->hasMany(PharmacyMedicine::class);
+        return $this->hasMany(
+            PharmacyMedicine::class,
+            'pharmacy_id'
+        );
     }
 
     /**
-     * @return HasMany<StockInquiry, $this>
+     * Stock inquiries sent to this pharmacy.
      */
     public function stockInquiries(): HasMany
     {
-        return $this->hasMany(StockInquiry::class);
+        return $this->hasMany(
+            StockInquiry::class,
+            'pharmacy_id'
+        );
     }
 }

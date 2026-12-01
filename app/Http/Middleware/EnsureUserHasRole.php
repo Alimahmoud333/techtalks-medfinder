@@ -8,32 +8,25 @@ use Illuminate\Http\Request;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Role-based authorization.
- *
- * Answers "what kind of user is this?". It does NOT answer "does this
- * resource belong to this user?" - use EnsureUserCanAccessPharmacy (or a
- * policy) for that.
- *
- * Usage (always after auth:sanctum):
- *   ->middleware(['auth:sanctum', 'role:admin'])
- *   ->middleware(['auth:sanctum', 'role:pharmacy_owner,pharmacy_staff'])
- *
- * 401 = not authenticated, 403 = authenticated but the role is not allowed.
- */
 class EnsureUserHasRole
 {
     /**
-     * Handle an incoming request.
+     * Allow access only to users with one of the specified roles.
      *
-     * @param  Closure(Request): Response  $next
+     * Usage:
+     * ->middleware(['auth:sanctum', 'role:admin'])
+     * ->middleware(['auth:sanctum', 'role:customer,pharmacy_owner'])
      */
-    public function handle(Request $request, Closure $next, string ...$roles): Response
-    {
+    public function handle(
+        Request $request,
+        Closure $next,
+        string ...$roles
+    ): Response {
         foreach ($roles as $role) {
             if (! in_array($role, User::ROLES, true)) {
-                // A typo in a route definition must fail loudly, not silently deny everyone.
-                throw new InvalidArgumentException("Unknown role [{$role}] passed to the role middleware.");
+                throw new InvalidArgumentException(
+                    "Unknown role [{$role}] passed to the role middleware."
+                );
             }
         }
 

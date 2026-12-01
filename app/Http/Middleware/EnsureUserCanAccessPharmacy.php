@@ -7,28 +7,24 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Resource ownership authorization for pharmacy-scoped routes.
- *
- * - A pharmacy owner may only reach pharmacies they own (pharmacies.owner_id).
- * - A pharmacy staff member may only reach their own pharmacy (users.pharmacy_id).
- * - Everyone else (customers, admins) is denied here; admins use admin routes.
- *
- * Usage (the route must have a {pharmacy} parameter):
- *   Route::middleware(['auth:sanctum', 'role:pharmacy_owner,pharmacy_staff', 'pharmacy.access'])
- *       ->get('/pharmacies/{pharmacy}/inquiries', ...);
- *
- * A different parameter name can be given: 'pharmacy.access:shop'.
- */
 class EnsureUserCanAccessPharmacy
 {
     /**
-     * Handle an incoming request.
+     * Check whether the authenticated pharmacy owner owns
+     * the pharmacy included in the route.
      *
-     * @param  Closure(Request): Response  $next
+     * Usage:
+     * ->middleware([
+     *     'auth:sanctum',
+     *     'role:pharmacy_owner',
+     *     'pharmacy.access'
+     * ])
      */
-    public function handle(Request $request, Closure $next, string $parameter = 'pharmacy'): Response
-    {
+    public function handle(
+        Request $request,
+        Closure $next,
+        string $parameter = 'pharmacy'
+    ): Response {
         $user = $request->user();
 
         if (! $user) {
@@ -40,9 +36,11 @@ class EnsureUserCanAccessPharmacy
 
         $pharmacy = $request->route($parameter);
 
-        // Works whether or not route model binding already ran.
+        // Support both route model binding and a pharmacy ID.
         if (! $pharmacy instanceof Pharmacy) {
-            $pharmacy = $pharmacy === null ? null : Pharmacy::find($pharmacy);
+            $pharmacy = $pharmacy === null
+                ? null
+                : Pharmacy::find($pharmacy);
         }
 
         if (! $pharmacy) {
