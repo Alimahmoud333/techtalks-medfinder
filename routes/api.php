@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\PharmacyRegistrationReviewController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\Pharmacy\PharmacyRegistrationRequestController;
 use App\Http\Controllers\Api\UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +83,39 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
+| Customer Routes
+|--------------------------------------------------------------------------
+|
+| Customer-only endpoints. These are separate from the Protected group above
+| because that group admits all three roles, while applying to register a
+| pharmacy is something only a customer does.
+|
+*/
+
+Route::middleware([
+    'auth:sanctum',
+    'role:customer',
+])->group(function () {
+
+    Route::post('/pharmacy-registration-requests', [
+        PharmacyRegistrationRequestController::class,
+        'store',
+    ]);
+
+    Route::get('/pharmacy-registration-requests', [
+        PharmacyRegistrationRequestController::class,
+        'index',
+    ]);
+
+    Route::get('/pharmacy-registration-requests/{id}', [
+        PharmacyRegistrationRequestController::class,
+        'show',
+    ])->whereNumber('id');
+});
+
+
+/*
+|--------------------------------------------------------------------------
 | Admin Routes
 |--------------------------------------------------------------------------
 |
@@ -93,7 +128,25 @@ Route::middleware([
     'role:admin',
 ])->prefix('admin')->group(function () {
 
-    // Admin endpoints will be added here.
+    Route::get('/pharmacy-registration-requests', [
+        PharmacyRegistrationReviewController::class,
+        'index',
+    ]);
+
+    Route::post('/pharmacy-registration-requests/{id}/approve', [
+        PharmacyRegistrationReviewController::class,
+        'approve',
+    ])->whereNumber('id');
+
+    Route::post('/pharmacy-registration-requests/{id}/reject', [
+        PharmacyRegistrationReviewController::class,
+        'reject',
+    ])->whereNumber('id');
+
+    Route::get('/pharmacy-registration-requests/{id}/license', [
+        PharmacyRegistrationReviewController::class,
+        'license',
+    ])->whereNumber('id');
 });
 
 
