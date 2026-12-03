@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminUserController;
 use App\Http\Controllers\Api\Admin\PharmacyRegistrationReviewController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
@@ -37,14 +38,6 @@ Route::post('/login', [
 |--------------------------------------------------------------------------
 | Protected Routes
 |--------------------------------------------------------------------------
-|
-| These routes are available to authenticated users with one of
-| the supported roles:
-|
-| customer
-| pharmacy_owner
-| admin
-|
 */
 
 Route::middleware([
@@ -85,11 +78,6 @@ Route::middleware([
 |--------------------------------------------------------------------------
 | Customer Routes
 |--------------------------------------------------------------------------
-|
-| Customer-only endpoints. These are separate from the Protected group above
-| because that group admits all three roles, while applying to register a
-| pharmacy is something only a customer does.
-|
 */
 
 Route::middleware([
@@ -118,15 +106,14 @@ Route::middleware([
 |--------------------------------------------------------------------------
 | Admin Routes
 |--------------------------------------------------------------------------
-|
-| Add admin-only endpoints inside this group.
-|
 */
 
 Route::middleware([
     'auth:sanctum',
     'role:admin',
 ])->prefix('admin')->group(function () {
+
+    // Pharmacy Registration Management
 
     Route::get('/pharmacy-registration-requests', [
         PharmacyRegistrationReviewController::class,
@@ -147,6 +134,39 @@ Route::middleware([
         PharmacyRegistrationReviewController::class,
         'license',
     ])->whereNumber('id');
+
+
+    // Admin User Management
+
+    Route::get('/users', [
+        AdminUserController::class,
+        'index',
+    ]);
+
+    Route::post('/users', [
+        AdminUserController::class,
+        'store',
+    ]);
+
+    Route::get('/users/{id}', [
+        AdminUserController::class,
+        'show',
+    ])->whereNumber('id');
+
+    Route::put('/users/{id}', [
+        AdminUserController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::patch('/users/{id}', [
+        AdminUserController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::delete('/users/{id}', [
+        AdminUserController::class,
+        'destroy',
+    ])->whereNumber('id');
 });
 
 
@@ -154,10 +174,6 @@ Route::middleware([
 |--------------------------------------------------------------------------
 | Pharmacy Owner Routes
 |--------------------------------------------------------------------------
-|
-| Pharmacy owners can access only their own pharmacy resources.
-| Every pharmacy-specific route must use the pharmacy.access middleware.
-|
 */
 
 Route::middleware([
