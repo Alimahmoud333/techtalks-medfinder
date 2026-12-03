@@ -153,7 +153,7 @@ Route::middleware([
         'show',
     ])->whereNumber('id');
 
-    Route::put('/users/{id}', [
+    Route::post('/users/{id}', [
         AdminUserController::class,
         'update',
     ])->whereNumber('id');
