@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\Admin\PharmacyRegistrationReviewController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\MedicineDiscoveryController;
+use App\Http\Controllers\Api\Pharmacy\PharmacyInventoryController;
 use App\Http\Controllers\Api\Pharmacy\PharmacyRegistrationRequestController;
 use App\Http\Controllers\Api\PharmacyDiscoveryController;
 use App\Http\Controllers\Api\UserProfileController;
@@ -35,6 +37,16 @@ Route::post('/login', [
 ])->middleware('throttle:5,1');
 
 // Public pharmacy discovery routes
+Route::get('/medicines', [
+    MedicineDiscoveryController::class,
+    'index',
+]);
+
+Route::get('/medicines/{id}', [
+    MedicineDiscoveryController::class,
+    'show',
+])->whereNumber('id');
+
 Route::get('/pharmacies', [
     PharmacyDiscoveryController::class,
     'index',
@@ -188,5 +200,9 @@ Route::middleware([
     'role:pharmacy_owner',
 ])->group(function () {
 
-    // Pharmacy owner endpoints will be added here.
+    Route::patch('/pharmacies/{pharmacy}/medicines/{medicine}/stock', [
+        PharmacyInventoryController::class,
+        'updateStock',
+    ])->whereNumber('pharmacy')
+        ->whereNumber('medicine');
 });
