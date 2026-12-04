@@ -1,10 +1,8 @@
-
 <?php
 
 namespace Tests\Feature;
 
 use App\Models\Pharmacy;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

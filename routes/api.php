@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminUserController;
@@ -162,7 +161,7 @@ Route::middleware([
         'show',
     ])->whereNumber('id');
 
-    Route::post('/users/{id}', [
+    Route::put('/users/{id}', [
         AdminUserController::class,
         'update',
     ])->whereNumber('id');
