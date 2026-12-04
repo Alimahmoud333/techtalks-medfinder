@@ -520,6 +520,41 @@ Example endpoints (planned):
 
 These are planned endpoints, not necessarily implemented yet. Follow the approved API design before implementing them.
 
+### Search medicines by name
+
+The public medicines endpoint supports partial name matching:
+
+```http
+GET /api/medicines?name=para
+```
+
+### Filter medicines by category
+
+The public medicines endpoint supports exact category matching:
+
+```http
+GET /api/medicines?category=Pain%20relief
+```
+
+Name search and category filtering can be combined. These filters use the same paginated response as `GET /api/medicines`; `per_page` can also be supplied to control page size.
+
+### Update pharmacy medicine stock
+
+An authenticated pharmacy owner can update stock for a medicine already in a pharmacy's inventory:
+
+```http
+PATCH /api/pharmacies/{pharmacy}/medicines/{medicine}/stock
+Content-Type: application/json
+```
+
+```json
+{
+  "stock_quantity": 12
+}
+```
+
+The owner must own the specified pharmacy. `stock_quantity` must be an integer from `0` to `4294967295`.
+
 ---
 
 ## 16. Useful Laravel Commands
