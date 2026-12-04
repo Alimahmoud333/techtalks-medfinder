@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminUserController;
@@ -6,6 +7,7 @@ use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\Pharmacy\PharmacyRegistrationRequestController;
+use App\Http\Controllers\Api\PharmacyDiscoveryController;
 use App\Http\Controllers\Api\UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +35,16 @@ Route::post('/login', [
     'store',
 ])->middleware('throttle:5,1');
 
+// Public pharmacy discovery routes
+Route::get('/pharmacies', [
+    PharmacyDiscoveryController::class,
+    'index',
+]);
+
+Route::get('/pharmacies/{id}', [
+    PharmacyDiscoveryController::class,
+    'show',
+])->whereNumber('id');
 
 /*
 |--------------------------------------------------------------------------
@@ -73,7 +85,6 @@ Route::middleware([
     ]);
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | Customer Routes
@@ -100,7 +111,6 @@ Route::middleware([
         'show',
     ])->whereNumber('id');
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -135,7 +145,6 @@ Route::middleware([
         'license',
     ])->whereNumber('id');
 
-
     // Admin User Management
 
     Route::get('/users', [
@@ -168,7 +177,6 @@ Route::middleware([
         'destroy',
     ])->whereNumber('id');
 });
-
 
 /*
 |--------------------------------------------------------------------------

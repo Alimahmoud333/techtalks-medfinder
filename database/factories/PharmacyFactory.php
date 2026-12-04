@@ -1,3 +1,4 @@
+
 <?php
 
 namespace Database\Factories;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PharmacyFactory extends Factory
 {
+    protected $model = Pharmacy::class;
+
     /**
      * Define the model's default state.
      *
@@ -20,7 +23,7 @@ class PharmacyFactory extends Factory
     {
         return [
             'owner_id' => User::factory()->pharmacyOwner(),
-            'name' => fake()->company().' Pharmacy',
+            'name' => fake()->company() . ' Pharmacy',
             'address' => fake()->streetAddress(),
             'city' => fake()->city(),
             'area' => fake()->citySuffix(),
