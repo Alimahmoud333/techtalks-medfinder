@@ -1,15 +1,16 @@
 
-
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminUserController;
+use App\Http\Controllers\Api\Admin\PharmacyRegistrationReviewController;
+use App\Http\Controllers\Api\Authentication\UserLoginController;
+use App\Http\Controllers\Api\Authentication\UserRegistrationController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\Pharmacy\PharmacyRegistrationRequestController;
+use App\Http\Controllers\Api\PharmacyDiscoveryController;
+use App\Http\Controllers\Api\UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\Api\Authentication\UserRegistrationController;
-use App\Http\Controllers\Api\Authentication\UserLoginController;
-use App\Http\Controllers\Api\UserProfileController;
-use App\Http\Controllers\Api\DashboardController;
-use App\Http\Controllers\Api\PharmacyDiscoveryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -86,6 +87,33 @@ Route::middleware([
 
 /*
 |--------------------------------------------------------------------------
+| Customer Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware([
+    'auth:sanctum',
+    'role:customer',
+])->group(function () {
+
+    Route::post('/pharmacy-registration-requests', [
+        PharmacyRegistrationRequestController::class,
+        'store',
+    ]);
+
+    Route::get('/pharmacy-registration-requests', [
+        PharmacyRegistrationRequestController::class,
+        'index',
+    ]);
+
+    Route::get('/pharmacy-registration-requests/{id}', [
+        PharmacyRegistrationRequestController::class,
+        'show',
+    ])->whereNumber('id');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Admin Routes
 |--------------------------------------------------------------------------
 */
@@ -94,7 +122,60 @@ Route::middleware([
     'auth:sanctum',
     'role:admin',
 ])->prefix('admin')->group(function () {
-    // Admin endpoints.
+
+    // Pharmacy Registration Management
+
+    Route::get('/pharmacy-registration-requests', [
+        PharmacyRegistrationReviewController::class,
+        'index',
+    ]);
+
+    Route::post('/pharmacy-registration-requests/{id}/approve', [
+        PharmacyRegistrationReviewController::class,
+        'approve',
+    ])->whereNumber('id');
+
+    Route::post('/pharmacy-registration-requests/{id}/reject', [
+        PharmacyRegistrationReviewController::class,
+        'reject',
+    ])->whereNumber('id');
+
+    Route::get('/pharmacy-registration-requests/{id}/license', [
+        PharmacyRegistrationReviewController::class,
+        'license',
+    ])->whereNumber('id');
+
+    // Admin User Management
+
+    Route::get('/users', [
+        AdminUserController::class,
+        'index',
+    ]);
+
+    Route::post('/users', [
+        AdminUserController::class,
+        'store',
+    ]);
+
+    Route::get('/users/{id}', [
+        AdminUserController::class,
+        'show',
+    ])->whereNumber('id');
+
+    Route::post('/users/{id}', [
+        AdminUserController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::patch('/users/{id}', [
+        AdminUserController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::delete('/users/{id}', [
+        AdminUserController::class,
+        'destroy',
+    ])->whereNumber('id');
 });
 
 /*
@@ -107,5 +188,6 @@ Route::middleware([
     'auth:sanctum',
     'role:pharmacy_owner',
 ])->group(function () {
-    // Pharmacy owner endpoints.
+
+    // Pharmacy owner endpoints will be added here.
 });

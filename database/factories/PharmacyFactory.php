@@ -14,6 +14,11 @@ class PharmacyFactory extends Factory
 {
     protected $model = Pharmacy::class;
 
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
     public function definition(): array
     {
         return [
@@ -21,15 +26,18 @@ class PharmacyFactory extends Factory
             'name' => fake()->company() . ' Pharmacy',
             'address' => fake()->streetAddress(),
             'city' => fake()->city(),
-            'area' => fake()->word(),
-            'phone_number' => fake()->numerify('##########'),
+            'area' => fake()->citySuffix(),
+            'phone_number' => fake()->numerify('+961 1 ######'),
             'status' => Pharmacy::STATUS_APPROVED,
         ];
     }
 
+    /**
+     * Indicate that the pharmacy is suspended.
+     */
     public function suspended(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (array $attributes) => [
             'status' => Pharmacy::STATUS_SUSPENDED,
         ]);
     }
