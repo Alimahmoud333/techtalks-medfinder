@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers\Api;
@@ -69,3 +68,6 @@ class PharmacyDiscoveryController extends Controller
         ]);
     }
 }
+
+
+?>
