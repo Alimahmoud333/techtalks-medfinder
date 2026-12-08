@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\MedicineDiscoveryController;
 use App\Http\Controllers\Api\Pharmacy\PharmacyInventoryController;
 use App\Http\Controllers\Api\Pharmacy\PharmacyRegistrationRequestController;
 use App\Http\Controllers\Api\PharmacyDiscoveryController;
+use App\Http\Controllers\Api\StockInquiryController;
 use App\Http\Controllers\Api\UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -119,6 +120,23 @@ Route::middleware([
 
     Route::get('/pharmacy-registration-requests/{id}', [
         PharmacyRegistrationRequestController::class,
+        'show',
+    ])->whereNumber('id');
+
+    // Stock Inquiries
+
+    Route::post('/stock-inquiries', [
+        StockInquiryController::class,
+        'store',
+    ]);
+
+    Route::get('/stock-inquiries', [
+        StockInquiryController::class,
+        'index',
+    ]);
+
+    Route::get('/stock-inquiries/{id}', [
+        StockInquiryController::class,
         'show',
     ])->whereNumber('id');
 });
