@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminUserController;
+use App\Http\Controllers\Api\Admin\AdminMedicineController;
 use App\Http\Controllers\Api\Admin\PharmacyRegistrationReviewController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
@@ -203,6 +204,38 @@ Route::middleware([
 
     Route::delete('/users/{id}', [
         AdminUserController::class,
+        'destroy',
+    ])->whereNumber('id');
+
+    // Admin Medicine Management
+
+    Route::get('/medicines', [
+        AdminMedicineController::class,
+        'index',
+    ]);
+
+    Route::post('/medicines', [
+        AdminMedicineController::class,
+        'store',
+    ]);
+
+    Route::get('/medicines/{id}', [
+        AdminMedicineController::class,
+        'show',
+    ])->whereNumber('id');
+
+    Route::put('/medicines/{id}', [
+        AdminMedicineController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::patch('/medicines/{id}', [
+        AdminMedicineController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::delete('/medicines/{id}', [
+        AdminMedicineController::class,
         'destroy',
     ])->whereNumber('id');
 });
