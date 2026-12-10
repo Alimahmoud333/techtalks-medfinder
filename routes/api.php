@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminUserController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Api\Pharmacy\PharmacyInventoryController;
 use App\Http\Controllers\Api\Pharmacy\PharmacyRegistrationRequestController;
 use App\Http\Controllers\Api\PharmacyDiscoveryController;
 use App\Http\Controllers\Api\StockInquiryController;
+use App\Http\Controllers\Api\StockInquiryResponseController;
 use App\Http\Controllers\Api\UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +41,7 @@ Route::post('/login', [
 ])->middleware('throttle:5,1');
 
 // Public pharmacy discovery routes
+
 Route::get('/medicines', [
     MedicineDiscoveryController::class,
     'index',
@@ -256,4 +259,16 @@ Route::middleware([
         'updateStock',
     ])->whereNumber('pharmacy')
         ->whereNumber('medicine');
+
+    // Stock Inquiry Responses
+
+    Route::get('/pharmacy/stock-inquiries', [
+        StockInquiryResponseController::class,
+        'index',
+    ]);
+
+    Route::patch('/pharmacy/stock-inquiries/{id}/respond', [
+        StockInquiryResponseController::class,
+        'respond',
+    ])->whereNumber('id');
 });
