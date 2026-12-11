@@ -1,8 +1,8 @@
 
 <?php
 
-use App\Http\Controllers\Api\Admin\AdminUserController;
 use App\Http\Controllers\Api\Admin\AdminMedicineController;
+use App\Http\Controllers\Api\Admin\AdminUserController;
 use App\Http\Controllers\Api\Admin\PharmacyRegistrationReviewController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
 use App\Http\Controllers\Api\Authentication\UserRegistrationController;
@@ -253,6 +253,16 @@ Route::middleware([
     'auth:sanctum',
     'role:pharmacy_owner',
 ])->group(function () {
+
+    Route::get('/pharmacy/inventory', [
+        PharmacyInventoryController::class,
+        'index',
+    ]);
+
+    Route::post('/pharmacies/{pharmacy}/medicines', [
+        PharmacyInventoryController::class,
+        'store',
+    ])->whereNumber('pharmacy');
 
     Route::patch('/pharmacies/{pharmacy}/medicines/{medicine}/stock', [
         PharmacyInventoryController::class,
