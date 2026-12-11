@@ -31,6 +31,13 @@ class PharmacyMedicine extends Pivot
     ];
 
     /**
+     * @var list<string>
+     */
+    protected $appends = [
+        'is_outdated',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -65,5 +72,24 @@ class PharmacyMedicine extends Pivot
     public function medicine(): BelongsTo
     {
         return $this->belongsTo(Medicine::class);
+    }
+
+    /**
+     * Determine whether this inventory record exceeds the freshness threshold.
+     */
+    public function isOutdated(): bool
+    {
+        if (! $this->last_updated_at) {
+            return true;
+        }
+
+        $thresholdHours = max(0, (int) config('stock.freshness_hours', 24));
+
+        return $this->last_updated_at->lt(now()->subHours($thresholdHours));
+    }
+
+    public function getIsOutdatedAttribute(): bool
+    {
+        return $this->isOutdated();
     }
 }

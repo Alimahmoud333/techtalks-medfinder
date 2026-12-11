@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Medicine;
 use App\Models\Pharmacy;
+use Illuminate\Support\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -53,5 +54,37 @@ class MedicineDiscoveryTest extends TestCase
         $response->assertOk()
             ->assertJsonCount(1, 'data.pharmacies')
             ->assertJsonFragment(['id' => $approved->id]);
+    }
+
+    public function test_medicine_api_exposes_stock_freshness_status(): void
+    {
+        Carbon::setTestNow('2026-12-11 12:00:00');
+
+        $medicine = Medicine::create([
+            'name' => 'Freshness medicine',
+            'category' => 'Test',
+        ]);
+        $freshPharmacy = Pharmacy::factory()->create();
+        $outdatedPharmacy = Pharmacy::factory()->create();
+
+        $freshPharmacy->medicines()->attach($medicine->id, [
+            'stock_quantity' => 8,
+            'last_updated_at' => now()->subHours(23),
+        ]);
+        $outdatedPharmacy->medicines()->attach($medicine->id, [
+            'stock_quantity' => 4,
+            'last_updated_at' => now()->subHours(25),
+        ]);
+
+        $this->getJson("/api/medicines/{$medicine->id}")
+            ->assertOk()
+            ->assertJsonFragment([
+                'stock_quantity' => 8,
+                'is_outdated' => false,
+            ])
+            ->assertJsonFragment([
+                'stock_quantity' => 4,
+                'is_outdated' => true,
+            ]);
     }
 }
