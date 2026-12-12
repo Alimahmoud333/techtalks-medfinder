@@ -12,14 +12,6 @@ class MedicineFactory extends Factory
 {
     protected $model = Medicine::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * The categories are the strings already used elsewhere in the suite, so a
-     * category filter has something predictable to match.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
@@ -29,9 +21,18 @@ class MedicineFactory extends Factory
                 'Pain relief',
                 'Antibiotics',
                 'Vitamins',
+                'Allergy relief',
+                'Digestive health',
+                'Cold and flu',
             ]),
             'manufacturer' => fake()->company(),
-            'dosage' => fake()->randomElement([100, 250, 500, 1000]) . ' mg',
+            'dosage' => fake()->randomElement([
+                '100 mg',
+                '200 mg',
+                '250 mg',
+                '500 mg',
+                '1000 mg',
+            ]),
         ];
     }
 }

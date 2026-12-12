@@ -12,67 +12,49 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected $model = User::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected static ?string $password = null;
+
     public function definition(): array
     {
         return [
             'avatar' => null,
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'phone_number' => fake()->optional()->phoneNumber(),
-            'role' => 'customer',
+            'phone_number' => fake()->numerify('+961 7 ######'),
+            'role' => User::ROLE_CUSTOMER,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
-    }
-
-    /**
-     * Set the user role to customer.
-     */
     public function customer(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => 'customer',
+        return $this->state(fn () => [
+            'role' => User::ROLE_CUSTOMER,
         ]);
     }
 
-    /**
-     * Set the user role to pharmacy_owner.
-     */
     public function pharmacyOwner(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => 'pharmacy_owner',
+        return $this->state(fn () => [
+            'role' => User::ROLE_PHARMACY_OWNER,
         ]);
     }
 
-    /**
-     * Set the user role to admin.
-     */
     public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => 'admin',
+        return $this->state(fn () => [
+            'role' => User::ROLE_ADMIN,
+        ]);
+    }
+
+    public function unverified(): static
+    {
+        return $this->state(fn () => [
+            'email_verified_at' => null,
         ]);
     }
 }
