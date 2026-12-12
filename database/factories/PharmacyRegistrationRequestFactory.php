@@ -9,27 +9,21 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<PharmacyRegistrationRequest>
- *
- * Factories run inside Model::unguarded(), so the review fields can be set
- * here even though they are deliberately absent from the model's $fillable.
  */
 class PharmacyRegistrationRequestFactory extends Factory
 {
-    /**
-     * Define the model's default state: a fresh, pending application.
-     *
-     * @return array<string, mixed>
-     */
+    protected $model = PharmacyRegistrationRequest::class;
+
     public function definition(): array
     {
         return [
             'user_id' => User::factory()->customer(),
-            'pharmacy_name' => fake()->company().' Pharmacy',
+            'pharmacy_name' => fake()->company() . ' Pharmacy',
             'address' => fake()->streetAddress(),
             'city' => fake()->city(),
             'area' => fake()->citySuffix(),
-            'phone_number' => fake()->numerify('+961 1 ######'),
-            'license_document' => 'pharmacy-licenses/'.fake()->uuid().'.pdf',
+            'phone_number' => fake()->numerify('+961 7 ######'),
+            'license_document' => 'pharmacy-licenses/' . fake()->uuid() . '.pdf',
             'status' => PharmacyRegistrationRequest::STATUS_PENDING,
             'rejection_reason' => null,
             'reviewed_by' => null,
@@ -38,14 +32,16 @@ class PharmacyRegistrationRequestFactory extends Factory
         ];
     }
 
-    /**
-     * An approved request, with the pharmacy it produced.
-     */
     public function approved(): static
     {
         return $this->state(function (array $attributes) {
             $pharmacy = Pharmacy::factory()->create([
                 'owner_id' => $attributes['user_id'],
+                'name' => $attributes['pharmacy_name'],
+                'address' => $attributes['address'],
+                'city' => $attributes['city'],
+                'area' => $attributes['area'],
+                'phone_number' => $attributes['phone_number'],
             ]);
 
             return [
@@ -57,14 +53,11 @@ class PharmacyRegistrationRequestFactory extends Factory
         });
     }
 
-    /**
-     * A rejected request, with its mandatory reason.
-     */
     public function rejected(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn () => [
             'status' => PharmacyRegistrationRequest::STATUS_REJECTED,
-            'rejection_reason' => 'The uploaded licence document was not legible.',
+            'rejection_reason' => 'The submitted license document could not be verified.',
             'reviewed_by' => User::factory()->admin(),
             'reviewed_at' => now(),
         ]);

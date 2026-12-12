@@ -15,41 +15,44 @@ class StockInquiryFactory extends Factory
 {
     protected $model = StockInquiry::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * A new inquiry is always pending: the pharmacy has not answered yet, so
-     * responded_by and responded_at stay null.
-     *
-     * PharmacyFactory already defaults to an approved pharmacy, which is the
-     * only kind an inquiry may be submitted to.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
             'user_id' => User::factory()->customer(),
-            'pharmacy_id' => Pharmacy::factory(),
+            'pharmacy_id' => Pharmacy::factory()->approved(),
             'medicine_id' => Medicine::factory(),
             'status' => StockInquiry::STATUS_PENDING,
         ];
     }
 
-    /**
-     * An inquiry a pharmacy user has already answered.
-     *
-     * Writing a response is MD-16's endpoint, not MD-15's; this state exists
-     * only so that MD-15's duplicate-inquiry guard can be tested against an
-     * inquiry that is no longer pending.
-     *
-     * Factories write unguarded, which is why this can set columns that are
-     * deliberately absent from the model's $fillable.
-     */
-    public function answered(
-        string $status = StockInquiry::STATUS_CONFIRMED_AVAILABLE
-    ): static {
-        return $this->state(fn (array $attributes) => [
+    public function pending(): static
+    {
+        return $this->state(fn () => [
+            'status' => StockInquiry::STATUS_PENDING,
+            'response_message' => null,
+            'responded_by' => null,
+            'responded_at' => null,
+        ]);
+    }
+
+    public function confirmedAvailable(): static
+    {
+        return $this->answered(StockInquiry::STATUS_CONFIRMED_AVAILABLE);
+    }
+
+    public function outOfStock(): static
+    {
+        return $this->answered(StockInquiry::STATUS_OUT_OF_STOCK);
+    }
+
+    public function unableToConfirm(): static
+    {
+        return $this->answered(StockInquiry::STATUS_UNABLE_TO_CONFIRM);
+    }
+
+    private function answered(string $status): static
+    {
+        return $this->state(fn () => [
             'status' => $status,
             'response_message' => fake()->sentence(),
             'responded_by' => User::factory()->pharmacyOwner(),
