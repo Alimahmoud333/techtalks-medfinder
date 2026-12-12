@@ -1,5 +1,7 @@
+
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminMedicineController;
 use App\Http\Controllers\Api\Admin\AdminUserController;
 use App\Http\Controllers\Api\Admin\PharmacyRegistrationReviewController;
 use App\Http\Controllers\Api\Authentication\UserLoginController;
@@ -9,6 +11,8 @@ use App\Http\Controllers\Api\MedicineDiscoveryController;
 use App\Http\Controllers\Api\Pharmacy\PharmacyInventoryController;
 use App\Http\Controllers\Api\Pharmacy\PharmacyRegistrationRequestController;
 use App\Http\Controllers\Api\PharmacyDiscoveryController;
+use App\Http\Controllers\Api\StockInquiryController;
+use App\Http\Controllers\Api\StockInquiryResponseController;
 use App\Http\Controllers\Api\UserProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +41,7 @@ Route::post('/login', [
 ])->middleware('throttle:5,1');
 
 // Public pharmacy discovery routes
+
 Route::get('/medicines', [
     MedicineDiscoveryController::class,
     'index',
@@ -121,6 +126,23 @@ Route::middleware([
         PharmacyRegistrationRequestController::class,
         'show',
     ])->whereNumber('id');
+
+    // Stock Inquiries
+
+    Route::post('/stock-inquiries', [
+        StockInquiryController::class,
+        'store',
+    ]);
+
+    Route::get('/stock-inquiries', [
+        StockInquiryController::class,
+        'index',
+    ]);
+
+    Route::get('/stock-inquiries/{id}', [
+        StockInquiryController::class,
+        'show',
+    ])->whereNumber('id');
 });
 
 /*
@@ -187,6 +209,38 @@ Route::middleware([
         AdminUserController::class,
         'destroy',
     ])->whereNumber('id');
+
+    // Admin Medicine Management
+
+    Route::get('/medicines', [
+        AdminMedicineController::class,
+        'index',
+    ]);
+
+    Route::post('/medicines', [
+        AdminMedicineController::class,
+        'store',
+    ]);
+
+    Route::get('/medicines/{id}', [
+        AdminMedicineController::class,
+        'show',
+    ])->whereNumber('id');
+
+    Route::put('/medicines/{id}', [
+        AdminMedicineController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::patch('/medicines/{id}', [
+        AdminMedicineController::class,
+        'update',
+    ])->whereNumber('id');
+
+    Route::delete('/medicines/{id}', [
+        AdminMedicineController::class,
+        'destroy',
+    ])->whereNumber('id');
 });
 
 /*
@@ -200,9 +254,31 @@ Route::middleware([
     'role:pharmacy_owner',
 ])->group(function () {
 
+    Route::get('/pharmacy/inventory', [
+        PharmacyInventoryController::class,
+        'index',
+    ]);
+
+    Route::post('/pharmacies/{pharmacy}/medicines', [
+        PharmacyInventoryController::class,
+        'store',
+    ])->whereNumber('pharmacy');
+
     Route::patch('/pharmacies/{pharmacy}/medicines/{medicine}/stock', [
         PharmacyInventoryController::class,
         'updateStock',
     ])->whereNumber('pharmacy')
         ->whereNumber('medicine');
+
+    // Stock Inquiry Responses
+
+    Route::get('/pharmacy/stock-inquiries', [
+        StockInquiryResponseController::class,
+        'index',
+    ]);
+
+    Route::patch('/pharmacy/stock-inquiries/{id}/respond', [
+        StockInquiryResponseController::class,
+        'respond',
+    ])->whereNumber('id');
 });

@@ -555,6 +555,24 @@ Content-Type: application/json
 
 The owner must own the specified pharmacy. `stock_quantity` must be an integer from `0` to `4294967295`.
 
+### Add an existing medicine to pharmacy inventory
+
+An authenticated pharmacy owner can add a medicine already in the catalogue to their own pharmacy:
+
+```http
+POST /api/pharmacies/{pharmacy}/medicines
+Content-Type: application/json
+```
+
+```json
+{
+  "medicine_id": 42,
+  "stock_quantity": 12
+}
+```
+
+The owner must own the pharmacy in the URL. The medicine must exist, and `stock_quantity` must be an integer from `0` to `4294967295`. An already-stocked medicine returns `409 Conflict` and does not change its current quantity. A successful response returns `201 Created` with the medicine, pharmacy, quantity, last-updated timestamp, and stock freshness status.
+
 ---
 
 ## 16. Useful Laravel Commands
