@@ -170,7 +170,7 @@ class ProfileAndLogoutTest extends TestCase
 
         $this->actingAs($user, 'sanctum')
             ->put('/api/profile', [
-                'avatar' => UploadedFile::fake()->image('new.png', 120, 120),
+                'avatar' => UploadedFile::fake()->create('new.png', 100, 'image/png'),
             ], ['Accept' => 'application/json'])
             ->assertOk();
 
@@ -195,7 +195,7 @@ class ProfileAndLogoutTest extends TestCase
 
         $this->actingAs($user, 'sanctum')
             ->put('/api/profile', [
-                'avatar' => UploadedFile::fake()->image('big.jpg')->size(3000),
+                'avatar' => UploadedFile::fake()->create('big.jpg', 3000, 'image/jpeg'),
             ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('avatar');

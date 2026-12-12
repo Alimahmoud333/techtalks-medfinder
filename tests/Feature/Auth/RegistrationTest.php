@@ -200,7 +200,7 @@ class RegistrationTest extends TestCase
         Storage::fake('public');
 
         $this->post('/api/register', $this->validPayload([
-            'avatar' => UploadedFile::fake()->image('avatar.png', 120, 120),
+            'avatar' => UploadedFile::fake()->create('avatar.png', 100, 'image/png'),
         ]), ['Accept' => 'application/json'])
             ->assertCreated();
 
@@ -228,7 +228,7 @@ class RegistrationTest extends TestCase
         Storage::fake('public');
 
         $this->post('/api/register', $this->validPayload([
-            'avatar' => UploadedFile::fake()->image('big.jpg')->size(3000),
+            'avatar' => UploadedFile::fake()->create('big.jpg', 3000, 'image/jpeg'),
         ]), ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('avatar');

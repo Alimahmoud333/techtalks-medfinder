@@ -54,7 +54,8 @@ class AdminJourneyTest extends TestCase
         // 2. The admin lists users (1 admin + 2 customers).
         $this->getJson('/api/admin/users')
             ->assertOk()
-            ->assertJsonPath('data.total', 3);
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('meta.total', 3);
 
         // 3. The admin creates and updates a user.
         $userId = $this->postJson('/api/admin/users', [
