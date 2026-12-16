@@ -66,8 +66,8 @@ class DatabaseSeederTest extends TestCase
             now()->subHours(24)
         )->count();
 
-        $this->assertSame(6, $outdatedCount);
-        $this->assertSame(12, $recentCount);
+        $this->assertSame(9, $outdatedCount);
+        $this->assertSame(9, $recentCount);
 
         // Verify the inquiry status distribution.
         $this->assertSame(

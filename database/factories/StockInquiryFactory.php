@@ -50,7 +50,7 @@ class StockInquiryFactory extends Factory
         return $this->answered(StockInquiry::STATUS_UNABLE_TO_CONFIRM);
     }
 
-    private function answered(string $status): static
+    public function answered(string $status = StockInquiry::STATUS_CONFIRMED_AVAILABLE): static
     {
         return $this->state(fn () => [
             'status' => $status,

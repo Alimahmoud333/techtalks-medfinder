@@ -692,3 +692,95 @@ GitHub is the source of truth for project code, branches, commits, and Pull Requ
 The Team Leader coordinates development, reviews contributions, resolves blockers, and helps maintain the project's architecture and quality.
 
 **Let's build medFinder together!**
+
+---
+
+## 20. Running Tests and Continuous Integration
+
+### How the tests are configured
+
+The test suite uses `phpunit.xml`, which already sets:
+
+- `APP_ENV=testing`
+- an **in-memory SQLite database** (`DB_DATABASE=:memory:`), so tests never touch your MySQL database
+- the `array` cache and session drivers
+
+Every database test uses `RefreshDatabase`, so each test starts from empty tables and does not depend on other tests. Tests create their own data with factories and do **not** depend on the demo seeders (only `DatabaseSeederTest` runs them).
+
+### Run the tests locally
+
+```bash
+composer install
+cp .env.example .env        # Windows PowerShell: copy .env.example .env
+php artisan key:generate
+php artisan test
+```
+
+| Goal                       | Command                                                     |
+| -------------------------- | ----------------------------------------------------------- |
+| Run all tests              | `php artisan test`                                          |
+| Run only the Feature tests | `php artisan test --testsuite=Feature`                      |
+| Run one test file          | `php artisan test --filter=CustomerJourneyTest`             |
+| Run one specific test      | `php artisan test --filter=test_a_customer_can_register`    |
+| Run one folder             | `php artisan test tests/Feature/Workflows`                  |
+
+The end-to-end journeys are in `tests/Feature/Workflows`:
+`CustomerJourneyTest`, `PharmacyOwnerJourneyTest`, and `AdminJourneyTest`.
+
+### Stock freshness in tests
+
+Stock records older than `STOCK_FRESHNESS_HOURS` (default `24`, see `config/stock.php`) are flagged `is_outdated`. Tests control time with `travelTo()`, `travel()` and `Carbon::setTestNow()` instead of the real clock, so they do not depend on when they are run.
+
+### Understanding a failure
+
+- The output names the failing test, the file and the line.
+- `Expected status code 200 but received 403` means the request was authenticated as the wrong role, or an authorization rule rejected it.
+- `Expected status code 201 but received 422` means validation failed. Run the test again with `->dump()` on the response to see the validation errors.
+- If every test fails with a database error, run `php artisan config:clear` and try again.
+
+### Demo data (local development only)
+
+```bash
+php artisan migrate --seed
+```
+
+The seeders are safe to run more than once (they use `updateOrCreate`). They create demo users whose password is `password`. **Use these accounts for local development only, never in production.**
+
+| Role           | Email                          |
+| -------------- | ------------------------------ |
+| admin          | `admin@medfinder.test`         |
+| customer       | `customer1@medfinder.test`     |
+| pharmacy_owner | `beirut.owner@medfinder.test`  |
+
+### Warning about `migrate:fresh`
+
+`php artisan migrate:fresh` **drops every table in the database selected by your `.env` file and deletes all of its data.**
+
+Do not run it against a database you want to keep. To try it safely, point it at a throwaway SQLite file:
+
+```bash
+# Git Bash / Linux / macOS
+touch database/demo.sqlite
+DB_CONNECTION=sqlite DB_DATABASE="$(pwd)/database/demo.sqlite" php artisan migrate:fresh --seed
+```
+
+```powershell
+# Windows PowerShell
+New-Item database/demo.sqlite -ItemType File -Force
+$env:DB_CONNECTION="sqlite"; $env:DB_DATABASE="$PWD/database/demo.sqlite"
+php artisan migrate:fresh --seed
+Remove-Item Env:DB_CONNECTION, Env:DB_DATABASE
+```
+
+### Continuous Integration (GitHub Actions)
+
+The workflow `.github/workflows/laravel.yml` runs on every push to any branch and on every Pull Request into `main` or `develop`. It installs dependencies, prepares the environment, checks the migrations and seeders on a temporary SQLite file, and runs `php artisan test`. It does not deploy anything.
+
+To check the result after pushing:
+
+1. Open the repository on GitHub and click the **Actions** tab.
+2. Select the latest **Laravel CI** run for your branch.
+3. A green check means every step passed. A red cross means a step failed: open it to read the log.
+4. On a Pull Request, the same result appears in the **Checks** section at the bottom of the page.
+
+The code-style step (Laravel Pint) is informational and does not fail the run.
