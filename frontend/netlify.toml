@@ -1,0 +1,28 @@
+# Netlify configuration for the medFinder frontend.
+#
+# This file lives in frontend/, not the repository root, because the root is a
+# Laravel application. In the Netlify UI set:
+#
+#   Base directory:      frontend
+#   Build command:       npm run build      (inherited from [build] below)
+#   Publish directory:   .next              (inherited from [build] below)
+#
+# Once "Base directory" is frontend, Netlify reads this file and resolves every
+# path below relative to frontend/. Without that setting Netlify tries to build
+# the Laravel root and fails with a confusing "no package.json" style error.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 requires Node 20+. Pinning keeps a Netlify default change from
+  # breaking the build without warning.
+  NODE_VERSION = "22"
+
+# The Next.js Runtime turns the App Router build into Netlify Functions, which
+# is what makes server components, server actions and the httpOnly session
+# cookie work. Netlify installs this automatically for Next.js sites; declaring
+# it makes the dependency explicit rather than magic.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

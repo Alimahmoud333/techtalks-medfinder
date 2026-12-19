@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/*
+ * medFinder design tokens.
+ *
+ * Dark by default (pro-design § 11), Slate elevation with an Indigo accent.
+ * Indigo is deliberately chosen over a medical teal so that the four status
+ * colours stay unmistakably distinct from the accent: emerald, amber, red and
+ * a muted slate each have to read as themselves on an inquiry badge.
+ *
+ * Emerald is reserved for ONE meaning in this product: a pharmacy has
+ * explicitly confirmed availability. Recorded catalogue stock never gets it,
+ * however large the number — see PRD R5.
+ */
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  /* Depth 0 — base canvas. Never pure black. */
+  background-color: var(--color-slate-950);
+  color: var(--color-slate-300);
+}
+
+/*
+ * Honour a reduced-motion preference by neutralising even the few animations
+ * this app allows (the drawer, spinners, live dots).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * The mobile drawer is a scripted, user-triggered layout change — one of the
+ * few places motion is permitted. 220ms, transform only, so it composites on
+ * the GPU without touching layout.
+ */
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawer-panel {
+  animation: drawer-in 220ms ease-out;
+}
+
+.drawer-overlay {
+  animation: overlay-in 220ms ease-out;
+}

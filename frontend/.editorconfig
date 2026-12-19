@@ -1,0 +1,8 @@
+# The repository root .editorconfig sets indent_size = 4 for the Laravel app.
+# JavaScript/TypeScript convention is 2, and Prettier honours .editorconfig,
+# so this overrides it for the frontend only.
+root = false
+
+[*.{ts,tsx,js,jsx,mjs,css,json}]
+indent_style = space
+indent_size = 2
